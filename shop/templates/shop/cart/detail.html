@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Корзина{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">Ваша корзина</h1>
+    
+    {% if cart %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Изображение</th>
+                    <th>Картина</th>
+                    <th>Художник</th>
+                    <th>Количество</th>
+                    <th>Цена за шт.</th>
+                    <th>Итого</th>
+                    <th>Удалить</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart %}
+                {% with painting=item.painting %}
+                <tr>
+                    <td>
+                        <a href="{{ painting.get_absolute_url }}">
+                            <img src="{{ painting.get_image_url }}" alt="{{ painting.title }}" class="cart-image" onerror="this.onerror=null; this.src='https://picsum.photos/120/120?random=' + Math.floor(Math.random() * 1000);">
+                        </a>
+                    </td>
+                    <td><a href="{{ painting.get_absolute_url }}" class="cart-link">{{ painting.title }}</a></td>
+                    <td>{{ painting.artist }}</td>
+                    <td>
+                        <form action="{% url 'shop:cart_add' painting.id %}" method="post" style="display: inline;">
+                            {{ item.update_quantity_form.quantity }}
+                            {{ item.update_quantity_form.override }}
+                            <button type="submit" class="btn-update">Обновить</button>
+                            {% csrf_token %}
+                        </form>
+                    </td>
+                    <td class="price">{{ item.price|floatformat:0 }} ₽</td>
+                    <td class="price">{{ item.total_price|floatformat:0 }} ₽</td>
+                    <td>
+                        <form action="{% url 'shop:cart_remove' painting.id %}" method="post" style="display: inline;">
+                            <button type="submit" class="btn-remove">Удалить</button>
+                            {% csrf_token %}
+                        </form>
+                    </td>
+                </tr>
+                {% endwith %}
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="total">
+                    <td colspan="5"><strong>Итого:</strong></td>
+                    <td class="price"><strong>{{ cart.get_total_price|floatformat:0 }} ₽</strong></td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+        <div class="cart-actions">
+            <a href="{% url 'shop:painting_list' %}" class="btn-primary">Продолжить покупки</a>
+        </div>
+    {% else %}
+        <div class="empty-cart">
+            <p class="empty-cart-text">Ваша корзина пуста.</p>
+            <a href="{% url 'shop:painting_list' %}" class="btn-primary">Начать покупки</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

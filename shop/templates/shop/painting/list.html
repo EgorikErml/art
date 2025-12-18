@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Каталог картин{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">{% if category %}{{ category.name }}{% else %}Каталог картин{% endif %}</h1>
+        <p class="page-subtitle">Уникальные произведения искусства</p>
+    </div>
+
+    <div class="catalog-layout">
+        <aside class="filters-sidebar">
+            <div class="filter-section">
+                <h3>Категории</h3>
+                <ul class="filter-list">
+                    <li {% if not category %}class="active"{% endif %}>
+                        <a href="{% url 'shop:painting_list' %}">Все картины</a>
+                    </li>
+                    {% for c in categories %}
+                    <li {% if category and category.slug == c.slug %}class="active"{% endif %}>
+                        <a href="{{ c.get_absolute_url }}">{{ c.name }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="filter-section">
+                <h3>Стиль</h3>
+                <ul class="filter-list">
+                    <li {% if not selected_style %}class="active"{% endif %}>
+                        <a href="?{% if category %}category={{ category.slug }}&{% endif %}{% if selected_technique %}technique={{ selected_technique }}&{% endif %}">Все стили</a>
+                    </li>
+                    {% for value, label in styles %}
+                    <li {% if selected_style == value %}class="active"{% endif %}>
+                        <a href="?{% if category %}category={{ category.slug }}&{% endif %}style={{ value }}{% if selected_technique %}&technique={{ selected_technique }}{% endif %}">{{ label }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="filter-section">
+                <h3>Техника</h3>
+                <ul class="filter-list">
+                    <li {% if not selected_technique %}class="active"{% endif %}>
+                        <a href="?{% if category %}category={{ category.slug }}&{% endif %}{% if selected_style %}style={{ selected_style }}&{% endif %}">Все техники</a>
+                    </li>
+                    {% for value, label in techniques %}
+                    <li {% if selected_technique == value %}class="active"{% endif %}>
+                        <a href="?{% if category %}category={{ category.slug }}&{% endif %}{% if selected_style %}style={{ selected_style }}&{% endif %}technique={{ value }}">{{ label }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </aside>
+
+        <div class="products-section">
+            <div class="search-bar">
+                <form method="get" class="search-form">
+                    <input type="text" name="search" placeholder="Поиск по названию, художнику..." value="{{ search_query }}" class="search-input">
+                    <button type="submit" class="search-btn">Поиск</button>
+                </form>
+            </div>
+
+            <div class="products-grid">
+                {% for painting in paintings %}
+                <div class="product-card">
+                    <a href="{{ painting.get_absolute_url }}" class="product-link">
+                        <div class="product-image-wrapper">
+                            <img src="{{ painting.get_image_url }}" alt="{{ painting.title }}" class="product-image" onerror="this.onerror=null; this.src='https://picsum.photos/600/800?random=' + Math.floor(Math.random() * 1000);">
+                            <div class="product-overlay">
+                                <span class="view-details">Подробнее</span>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-title">{{ painting.title }}</h3>
+                            <p class="product-artist">{{ painting.artist }}</p>
+                            <div class="product-meta">
+                                <span class="product-style">{{ painting.get_style_display }}</span>
+                                <span class="product-technique">{{ painting.get_technique_display }}</span>
+                            </div>
+                            <div class="product-footer">
+                                <span class="product-size">{{ painting.get_size_display }}</span>
+                                <span class="product-price">{{ painting.price|floatformat:0 }} ₽</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% empty %}
+                <div class="no-products">
+                    <p class="no-products-text">Картины не найдены.</p>
+                    <a href="{% url 'shop:painting_list' %}" class="btn-primary">Вернуться в каталог</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

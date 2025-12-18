@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Галерея картин - Интернет-магазин произведений искусства{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://source.unsplash.com">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="{% url 'shop:painting_list' %}" class="logo">
+                    <span class="logo-icon">🎨</span>
+                    <div class="logo-text">
+                        <h1>Art Gallery</h1>
+                        <p class="logo-subtitle">Галерея картин</p>
+                    </div>
+                </a>
+                <nav class="nav">
+                    <a href="{% url 'shop:painting_list' %}" class="nav-link">Каталог</a>
+                    <a href="{% url 'shop:cart_detail' %}" class="nav-link cart-link">
+                        <span>Корзина</span>
+                        {% if cart|length > 0 %}
+                            <span class="cart-badge">{{ cart|length }}</span>
+                        {% endif %}
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main class="main">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Art Gallery</h3>
+                    <p>Интернет-магазин произведений искусства. Уникальные картины от талантливых художников.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Контакты</h4>
+                    <p>Email: egorik557@mail.ru</p>
+                    <p>Телефон: +7 (982) 813-63-67</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Режим работы</h4>
+                    <p>Пн-Пт: 10:00 - 20:00</p>
+                    <p>Сб-Вс: 11:00 - 19:00</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Art Gallery. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
+

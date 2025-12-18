@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ painting.title }} - {{ painting.artist }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="breadcrumbs">
+        <a href="{% url 'shop:painting_list' %}">Каталог</a>
+        <span>/</span>
+        <a href="{{ painting.category.get_absolute_url }}">{{ painting.category.name }}</a>
+        <span>/</span>
+        <span>{{ painting.title }}</span>
+    </div>
+
+    <div class="product-detail">
+        <div class="product-detail-image">
+            <img src="{{ painting.get_image_url }}" alt="{{ painting.title }}" class="main-image" onerror="this.onerror=null; this.src='https://picsum.photos/800/1000?random=' + Math.floor(Math.random() * 1000);">
+        </div>
+
+        <div class="product-detail-info">
+            <h1 class="product-title">{{ painting.title }}</h1>
+            <p class="product-artist">Художник: <strong>{{ painting.artist }}</strong></p>
+            
+            <div class="product-specs">
+                <div class="spec-item">
+                    <span class="spec-label">Стиль:</span>
+                    <span class="spec-value">{{ painting.get_style_display }}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Техника:</span>
+                    <span class="spec-value">{{ painting.get_technique_display }}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Размер:</span>
+                    <span class="spec-value">{{ painting.get_size_display }}</span>
+                </div>
+                {% if painting.year %}
+                <div class="spec-item">
+                    <span class="spec-label">Год:</span>
+                    <span class="spec-value">{{ painting.year }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="product-price">
+                <span class="price-label">Цена:</span>
+                <span class="price-value">{{ painting.price|floatformat:0 }} ₽</span>
+            </div>
+
+            {% if painting.description %}
+                <div class="product-description">
+                    <h3>Описание</h3>
+                    <p>{{ painting.description|linebreaks }}</p>
+                </div>
+            {% endif %}
+
+            {% if painting.available %}
+                <div class="order-section">
+                    <h3>Оформить заказ</h3>
+                    <form method="post" class="order-form">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            {{ order_form.customer_name.label_tag }}
+                            {{ order_form.customer_name }}
+                            {% if order_form.customer_name.errors %}
+                                <div class="form-error">{{ order_form.customer_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            {{ order_form.customer_email.label_tag }}
+                            {{ order_form.customer_email }}
+                            {% if order_form.customer_email.errors %}
+                                <div class="form-error">{{ order_form.customer_email.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            {{ order_form.customer_phone.label_tag }}
+                            {{ order_form.customer_phone }}
+                            {% if order_form.customer_phone.errors %}
+                                <div class="form-error">{{ order_form.customer_phone.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            {{ order_form.size.label_tag }}
+                            {{ order_form.size }}
+                            {% if order_form.size.errors %}
+                                <div class="form-error">{{ order_form.size.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            {{ order_form.quantity.label_tag }}
+                            {{ order_form.quantity }}
+                            {% if order_form.quantity.errors %}
+                                <div class="form-error">{{ order_form.quantity.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            {{ order_form.comment.label_tag }}
+                            {{ order_form.comment }}
+                            {% if order_form.comment.errors %}
+                                <div class="form-error">{{ order_form.comment.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="btn-order">Оформить заказ</button>
+                    </form>
+                </div>
+
+                <form action="{% url 'shop:cart_add' painting.id %}" method="post" class="add-to-cart-form">
+                    {{ cart_painting_form }}
+                    {% csrf_token %}
+                    <button type="submit" class="btn-add-to-cart">Добавить в корзину</button>
+                </form>
+            {% else %}
+                <p class="not-available">Товар временно недоступен</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Список заказов{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Список заказов</h1>
+    
+    {% if orders %}
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Картина</th>
+                    <th>Клиент</th>
+                    <th>Email</th>
+                    <th>Телефон</th>
+                    <th>Количество</th>
+                    <th>Сумма</th>
+                    <th>Статус</th>
+                    <th>Дата</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.painting.title }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.customer_email }}</td>
+                    <td>{{ order.customer_phone }}</td>
+                    <td>{{ order.quantity }}</td>
+                    <td class="price">{{ order.get_total_price|floatformat:0 }} ₽</td>
+                    <td>
+                        <span class="status-badge status-{{ order.status }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ order.created|date:"d.m.Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="no-orders">Заказы отсутствуют.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
